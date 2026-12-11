@@ -1,5 +1,5 @@
 // File: src/app.js
-// Fungsi: Menggabungkan middleware rate limiter dan route aplikasi
+// Fungsi: Konfigurasi Express app dengan dukungan reverse proxy untuk production
 
 const express = require('express');
 const weatherRoutes = require('./routes/weatherRoutes');
@@ -7,13 +7,16 @@ const rateLimiter = require('./middleware/rateLimiter');
 
 const app = express();
 
+// Percayai reverse proxy pertama (wajib untuk akurasi rate limiter di cloud PaaS)
+app.set('trust proxy', 1);
+
 app.use(express.json());
 
-// Pasang Rate Limiter secara global di layer terdepan
+// Pasang Rate Limiter secara global
 app.use(rateLimiter);
 
 app.get('/', (req, res) => {
-  return res.status(200).json({
+  res.status(200).json({
     message: "Weather API is running"
   });
 });
